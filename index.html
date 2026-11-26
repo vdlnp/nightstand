@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0e14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Nightstand" />
+  <title>Nightstand — Personal Book &amp; Screen Log</title>
+
+  <!-- Inline SVG Favicon & App Icon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23fbbf24'/%3E%3Cstop offset='100%25' stop-color='%2338bdf8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='120' height='120' rx='28' fill='%23131720'/%3E%3Crect x='6' y='6' width='108' height='108' rx='24' fill='none' stroke='url(%23g)' stroke-width='4'/%3E%3Cpath d='M36 34h20c5 0 8 3 8 8v44c-3-3-7-4-12-4H36V34zm48 0H64c-5 0-8 3-8 8v44c3-3 7-4 12-4h16V34z' fill='none' stroke='%23f1f5f9' stroke-width='5' stroke-linejoin='round'/%3E%3Ccircle cx='88' cy='30' r='7' fill='%23fbbf24'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' fill='%23131720'/%3E%3Cpath d='M36 34h20c5 0 8 3 8 8v44c-3-3-7-4-12-4H36V34zm48 0H64c-5 0-8 3-8 8v44c3-3 7-4 12-4h16V34z' fill='none' stroke='%23f1f5f9' stroke-width='5' stroke-linejoin='round'/%3E%3Ccircle cx='88' cy='30' r='7' fill='%23fbbf24'/%3E%3C/svg%3E" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <!-- Custom Nightstand App Icon -->
+      <div class="app-icon" aria-hidden="true">
+        <svg viewBox="0 0 40 40" width="24" height="24" fill="none">
+          <path d="M9 11h8c2.2 0 3 1.3 3 3.2V30c-1.3-1.2-3-1.8-5.2-1.8H9V11zm22 0h-8c-2.2 0-3 1.3-3 3.2V30c1.3-1.2 3-1.8 5.2-1.8H31V11z" stroke="#090d14" stroke-width="2.4" stroke-linejoin="round"/>
+          <circle cx="30" cy="9" r="3" fill="#090d14"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Nightstand</h1>
+        <p>Your personal reading &amp; watching log</p>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <button id="exportBtn" class="btn btn-ghost">Export JSON</button>
+      <label for="importFile" class="btn btn-ghost">Import JSON</label>
+      <input type="file" id="importFile" accept=".json" hidden />
+      <button id="openLogBtn" class="btn btn-accent">+ Log Entry</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="stats-strip">
+      <div class="stat-pill">
+        <span class="label">Total Logged</span>
+        <strong id="statTotal">0</strong>
+      </div>
+      <div class="stat-pill">
+        <span class="label">Books</span>
+        <strong id="statBooks">0</strong>
+      </div>
+      <div class="stat-pill">
+        <span class="label">Movies &amp; Shows</span>
+        <strong id="statScreen">0</strong>
+      </div>
+      <div class="stat-pill">
+        <span class="label">Finished</span>
+        <strong id="statFinished">0</strong>
+      </div>
+    </section>
+
+    <section class="controls">
+      <div class="tabs" id="mediaTabs">
+        <button class="tab active" data-media="all">All</button>
+        <button class="tab" data-media="book">Books</button>
+        <button class="tab" data-media="screen">Movies &amp; Shows</button>
+      </div>
+
+      <div class="shelf-filter">
+        <label for="statusFilter" class="sr-only">Filter by status</label>
+        <select id="statusFilter">
+          <option value="all">All Statuses</option>
+          <option value="finished">Finished / Watched</option>
+          <option value="in-progress">Reading / Watching</option>
+          <option value="want">Want to Read / Watch</option>
+        </select>
+      </div>
+    </section>
+
+    <section id="logGrid" class="log-grid"></section>
+  </main>
+
+  <!-- Log Modal -->
+  <div id="logModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="modalTitle">Log a Book or Title</h2>
+        <button id="closeModalBtn" class="icon-btn" aria-label="Close">&times;</button>
+      </div>
+
+      <div class="lookup-box">
+        <label for="lookupQuery">Search Open Library (Books) or TVMaze (Shows &amp; Movies)</label>
+        <div class="lookup-row">
+          <select id="lookupSource">
+            <option value="book">Open Library (Book)</option>
+            <option value="screen">TVMaze (Movie / Show)</option>
+          </select>
+          <input type="text" id="lookupQuery" placeholder="Type a title and press Enter..." />
+          <button type="button" id="lookupBtn" class="btn btn-ghost">Search</button>
+        </div>
+        <div id="lookupResults" class="lookup-results"></div>
+      </div>
+
+      <form id="entryForm">
+        <input type="hidden" id="entryId" />
+        <input type="hidden" id="mediaType" value="book" />
+        <input type="hidden" id="coverUrl" />
+
+        <div class="row-2">
+          <div class="field">
+            <label for="titleInput">Title *</label>
+            <input type="text" id="titleInput" required />
+          </div>
+          <div class="field">
+            <label for="creatorInput">Author / Creator *</label>
+            <input type="text" id="creatorInput" required />
+          </div>
+        </div>
+
+        <div class="row-3">
+          <div class="field">
+            <label for="statusInput">Status</label>
+            <select id="statusInput">
+              <option value="finished">Finished / Watched</option>
+              <option value="in-progress">Reading / Watching</option>
+              <option value="want">Want to Read / Watch</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="ratingInput">Rating (0–5)</label>
+            <input type="number" id="ratingInput" min="0" max="5" step="0.5" value="4.0" />
+          </div>
+
+          <div class="field">
+            <label for="dateInput">Date Logged</label>
+            <input type="date" id="dateInput" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="reviewInput">Thoughts / Review</label>
+          <textarea id="reviewInput" rows="3" placeholder="Favorite scenes, quotes, or impressions..."></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-accent full">Save to Nightstand</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
