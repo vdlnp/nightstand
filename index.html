@@ -1,109 +1,165 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0b0e14" />
+  <meta name="theme-color" content="#06080f" id="themeMeta" />
+  <meta name="color-scheme" content="dark light" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Nightstand" />
   <title>Nightstand — Personal Book &amp; Screen Log</title>
 
-  <!-- Inline SVG Favicon & App Icon -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23fbbf24'/%3E%3Cstop offset='100%25' stop-color='%2338bdf8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='120' height='120' rx='28' fill='%23131720'/%3E%3Crect x='6' y='6' width='108' height='108' rx='24' fill='none' stroke='url(%23g)' stroke-width='4'/%3E%3Cpath d='M36 34h20c5 0 8 3 8 8v44c-3-3-7-4-12-4H36V34zm48 0H64c-5 0-8 3-8 8v44c3-3 7-4 12-4h16V34z' fill='none' stroke='%23f1f5f9' stroke-width='5' stroke-linejoin='round'/%3E%3Ccircle cx='88' cy='30' r='7' fill='%23fbbf24'/%3E%3C/svg%3E" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' fill='%23131720'/%3E%3Cpath d='M36 34h20c5 0 8 3 8 8v44c-3-3-7-4-12-4H36V34zm48 0H64c-5 0-8 3-8 8v44c3-3 7-4 12-4h16V34z' fill='none' stroke='%23f1f5f9' stroke-width='5' stroke-linejoin='round'/%3E%3Ccircle cx='88' cy='30' r='7' fill='%23fbbf24'/%3E%3C/svg%3E" />
+  <!-- Apply the saved (or system) theme before first paint to avoid a flash -->
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("nightstand_theme");
+        if (t !== "light" && t !== "dark") {
+          t = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        }
+        document.documentElement.setAttribute("data-theme", t);
+        var m = document.getElementById("themeMeta");
+        if (m) m.setAttribute("content", t === "light" ? "#e9eef8" : "#06080f");
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <link rel="manifest" href="manifest.json" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,600;1,6..72,500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
-      <!-- Custom Nightstand App Icon -->
       <div class="app-icon" aria-hidden="true">
         <svg viewBox="0 0 40 40" width="24" height="24" fill="none">
           <path d="M9 11h8c2.2 0 3 1.3 3 3.2V30c-1.3-1.2-3-1.8-5.2-1.8H9V11zm22 0h-8c-2.2 0-3 1.3-3 3.2V30c1.3-1.2 3-1.8 5.2-1.8H31V11z" stroke="#090d14" stroke-width="2.4" stroke-linejoin="round"/>
           <circle cx="30" cy="9" r="3" fill="#090d14"/>
         </svg>
       </div>
-      <div>
+      <div class="brand-text">
         <h1>Nightstand</h1>
         <p>Your personal reading &amp; watching log</p>
       </div>
     </div>
 
     <div class="topbar-actions">
-      <button id="exportBtn" class="btn btn-ghost">Export JSON</button>
-      <label for="importFile" class="btn btn-ghost">Import JSON</label>
-      <input type="file" id="importFile" accept=".json" hidden />
-      <button id="openLogBtn" class="btn btn-accent">+ Log Entry</button>
+      <button id="themeBtn" class="icon-btn" type="button" aria-label="Switch to light mode" title="Toggle light / dark">
+        <!-- sun (shown in dark mode) -->
+        <svg class="icon-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.2"/>
+          <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/>
+        </svg>
+        <!-- moon (shown in light mode) -->
+        <svg class="icon-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/>
+        </svg>
+      </button>
+
+      <div class="menu-wrap">
+        <button id="menuBtn" class="icon-btn" type="button" aria-label="More options" aria-haspopup="true" aria-expanded="false" aria-controls="menu">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+            <circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/>
+          </svg>
+        </button>
+        <div id="menu" class="menu" hidden>
+          <button id="exportBtn" class="menu-item" type="button">Export JSON backup</button>
+          <button id="importBtn" class="menu-item" type="button">Import JSON backup</button>
+        </div>
+      </div>
+      <input type="file" id="importFile" accept=".json,application/json" hidden />
+
+      <button class="btn btn-accent js-open-log desktop-only" type="button">+ Log Entry</button>
     </div>
   </header>
 
   <main class="wrap">
-    <section class="stats-strip">
-      <div class="stat-pill">
+    <section class="stats-strip" aria-label="Summary">
+      <div class="stat-pill glass-card">
         <span class="label">Total Logged</span>
         <strong id="statTotal">0</strong>
       </div>
-      <div class="stat-pill">
+      <div class="stat-pill glass-card">
         <span class="label">Books</span>
         <strong id="statBooks">0</strong>
       </div>
-      <div class="stat-pill">
+      <div class="stat-pill glass-card">
         <span class="label">Movies &amp; Shows</span>
         <strong id="statScreen">0</strong>
       </div>
-      <div class="stat-pill">
+      <div class="stat-pill glass-card">
         <span class="label">Finished</span>
         <strong id="statFinished">0</strong>
       </div>
     </section>
 
     <section class="controls">
-      <div class="tabs" id="mediaTabs">
-        <button class="tab active" data-media="all">All</button>
-        <button class="tab" data-media="book">Books</button>
-        <button class="tab" data-media="screen">Movies &amp; Shows</button>
+      <div class="segmented glass-card" id="mediaTabs" role="group" aria-label="Filter by type">
+        <button class="tab" type="button" data-media="all" aria-pressed="true">All</button>
+        <button class="tab" type="button" data-media="book" aria-pressed="false">Books</button>
+        <button class="tab" type="button" data-media="screen" aria-pressed="false">Movies &amp; Shows</button>
       </div>
 
-      <div class="shelf-filter">
+      <div class="filters">
+        <div class="search">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>
+          </svg>
+          <label for="searchInput" class="sr-only">Search your log</label>
+          <input type="search" id="searchInput" placeholder="Search" autocomplete="off" enterkeyhint="search" />
+        </div>
         <label for="statusFilter" class="sr-only">Filter by status</label>
         <select id="statusFilter">
-          <option value="all">All Statuses</option>
-          <option value="finished">Finished / Watched</option>
-          <option value="in-progress">Reading / Watching</option>
-          <option value="want">Want to Read / Watch</option>
+          <option value="all">All statuses</option>
+          <option value="finished">Finished</option>
+          <option value="in-progress">In progress</option>
+          <option value="want">Want to try</option>
         </select>
       </div>
     </section>
 
-    <section id="logGrid" class="log-grid"></section>
+    <section id="logGrid" class="log-grid" aria-live="polite"></section>
   </main>
 
-  <!-- Log Modal -->
-  <div id="logModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <div class="modal-card">
-      <div class="modal-head">
+  <!-- Floating action button (phones) -->
+  <button id="fab" class="btn btn-accent js-open-log" type="button" aria-label="Log a new entry">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+    <span>Log</span>
+  </button>
+
+  <!-- Log Modal (centered on desktop, bottom sheet on phones) -->
+  <div id="logModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+    <div class="modal-card" id="modalCard">
+      <div class="sheet-grab" id="sheetGrab" aria-hidden="true"><span></span></div>
+      <div class="modal-head" id="modalHead">
         <h2 id="modalTitle">Log a Book or Title</h2>
-        <button id="closeModalBtn" class="icon-btn" aria-label="Close">&times;</button>
+        <button id="closeModalBtn" class="icon-btn small" type="button" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
       </div>
 
       <div class="lookup-box">
-        <label for="lookupQuery">Search Open Library (Books) or TVMaze (Shows &amp; Movies)</label>
+        <label for="lookupQuery">Search Open Library (books) or TVMaze (shows)</label>
         <div class="lookup-row">
-          <select id="lookupSource">
-            <option value="book">Open Library (Book)</option>
-            <option value="screen">TVMaze (Movie / Show)</option>
+          <select id="lookupSource" aria-label="Lookup source">
+            <option value="book">Book</option>
+            <option value="screen">Movie / Show</option>
           </select>
-          <input type="text" id="lookupQuery" placeholder="Type a title and press Enter..." />
+          <input type="search" id="lookupQuery" placeholder="Type a title…" autocomplete="off" enterkeyhint="search" />
           <button type="button" id="lookupBtn" class="btn btn-ghost">Search</button>
         </div>
         <div id="lookupResults" class="lookup-results"></div>
       </div>
 
-      <form id="entryForm">
+      <form id="entryForm" autocomplete="off">
         <input type="hidden" id="entryId" />
-        <input type="hidden" id="mediaType" value="book" />
         <input type="hidden" id="coverUrl" />
 
         <div class="row-2">
@@ -112,35 +168,43 @@
             <input type="text" id="titleInput" required />
           </div>
           <div class="field">
-            <label for="creatorInput">Author / Creator *</label>
+            <label for="creatorInput" id="creatorLabel">Author *</label>
             <input type="text" id="creatorInput" required />
           </div>
         </div>
 
-        <div class="row-3">
+        <div class="row-pair">
+          <div class="field">
+            <label for="mediaType">Type</label>
+            <select id="mediaType">
+              <option value="book">Book</option>
+              <option value="screen">Movie / Show</option>
+            </select>
+          </div>
           <div class="field">
             <label for="statusInput">Status</label>
             <select id="statusInput">
-              <option value="finished">Finished / Watched</option>
-              <option value="in-progress">Reading / Watching</option>
-              <option value="want">Want to Read / Watch</option>
+              <option value="finished">Finished</option>
+              <option value="in-progress">In progress</option>
+              <option value="want">Want to try</option>
             </select>
           </div>
+        </div>
 
+        <div class="row-pair">
           <div class="field">
             <label for="ratingInput">Rating (0–5)</label>
-            <input type="number" id="ratingInput" min="0" max="5" step="0.5" value="4.0" />
+            <input type="number" id="ratingInput" min="0" max="5" step="0.5" value="4" inputmode="decimal" />
           </div>
-
           <div class="field">
-            <label for="dateInput">Date Logged</label>
+            <label for="dateInput">Date logged</label>
             <input type="date" id="dateInput" />
           </div>
         </div>
 
         <div class="field">
           <label for="reviewInput">Thoughts / Review</label>
-          <textarea id="reviewInput" rows="3" placeholder="Favorite scenes, quotes, or impressions..."></textarea>
+          <textarea id="reviewInput" rows="3" placeholder="Favorite scenes, quotes, or impressions…"></textarea>
         </div>
 
         <div class="modal-footer">
@@ -149,6 +213,8 @@
       </form>
     </div>
   </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
   <script src="app.js"></script>
 </body>
