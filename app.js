@@ -1,32 +1,6 @@
 const STORAGE_KEY = "nightstand_logs_v1";
 
-
-const DEFAULT_LOGS = [
-  {
-    id: "init-1",
-    media: "book",
-    title: "Piranesi",
-    creator: "Susanna Clarke",
-    cover: "https://covers.openlibrary.org/b/id/10398154-M.jpg",
-    status: "finished",
-    rating: 5,
-    date: "2026-10-18",
-    review: "Calm, mysterious, and unforgettable atmosphere from page one."
-  },
-  {
-    id: "init-2",
-    media: "screen",
-    title: "Severance",
-    creator: "Apple TV+ / Dan Erickson",
-    cover: "https://static.tvmaze.com/uploads/images/medium_portrait/393/984223.jpg",
-    status: "finished",
-    rating: 4.5,
-    date: "2026-11-02",
-    review: "Sharp editing, eerie corporate design, and a killer finale."
-  }
-];
-
-let logs = JSON.parse(localStorage.getItem(STORAGE_KEY)) || DEFAULT_LOGS;
+let logs = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
 let activeMedia = "all";
 let activeStatus = "all";
 
@@ -62,7 +36,12 @@ function renderLogs() {
   });
 
   if (!filtered.length) {
-    logGrid.innerHTML = `<p style="color: var(--muted);">No entries match this filter yet.</p>`;
+    logGrid.innerHTML = `
+      <div style="grid-column: 1 / -1; text-align: center; padding: 3.5rem 1rem; color: var(--muted); border: 1px dashed var(--line); border-radius: var(--radius-lg);">
+        <p style="font-size: 1rem; margin-bottom: 0.4rem; color: var(--text);">Your nightstand is empty.</p>
+        <p style="font-size: 0.85rem;">Click <strong>+ Log Entry</strong> to add your first book, movie, or show.</p>
+      </div>
+    `;
     return;
   }
 
